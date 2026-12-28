@@ -18,26 +18,34 @@
   }
 
   if (downloadBtn && window.fetch) {
-    var apkUrl = downloadBtn.getAttribute("href");
-    fetch(apkUrl, { method: "HEAD" })
-      .then(function (res) {
-        if (res.ok) {
-          var len = parseInt(res.headers.get("content-length") || "0", 10);
-          var formatted = formatBytes(len);
-          if (formatted && sizeEl) {
-            sizeEl.textContent = formatted;
+    var apkUrl = downloadBtn.getAttribute("href") || "";
+    var isExternal = /^https?:\/\//i.test(apkUrl);
+    if (!isExternal) {
+      fetch(apkUrl, { method: "HEAD" })
+        .then(function (res) {
+          if (res.ok) {
+            var len = parseInt(res.headers.get("content-length") || "0", 10);
+            var formatted = formatBytes(len);
+            if (formatted && sizeEl) {
+              sizeEl.textContent = formatted;
+            }
+            setStatus(
+              "Ready to download (" + (formatted || "Android APK") + ") • Android 7.0 or newer",
+              "ok"
+            );
+          } else {
+            markApkPending();
           }
-          setStatus(
-            "Ready to download (" + (formatted || "Android APK") + ") • Android 7.0 or newer",
-            "ok"
-          );
-        } else {
-          markApkPending();
-        }
-      })
-      .catch(function () {
-        // Local file:// previews or strict CORS may block HEAD; keep download link active.
-      });
+        })
+        .catch(function () {
+          // Local file:// previews or strict CORS may block HEAD; keep download link active.
+        });
+    } else {
+      setStatus(
+        "Ready to download • Hosted on GitHub Releases • Android 7.0 or newer",
+        "ok"
+      );
+    }
   }
 
   function markApkPending() {
